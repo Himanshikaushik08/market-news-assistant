@@ -112,6 +112,34 @@ def find_value(text, event_type):
     return None
 
 
+GOOD = (r"\b(record|rose|rises|grew|growth|wins?|won|bags|bagged|boost|approval|approved|strong|healthy|profit up"
+        r"|supply deal|badha|badhi|mazboot)\b")
+BAD = (r"\b(fell|falls?|lost|loss|recall(s|ed)?|probe|penalty|lawsuit|fire|lay(s|ing)? ?offs?|laid off|blow|setback"
+       r"|stopped|overheating|weak|gira|giri|gir (gaya|gayi)|kamzor|ghata)\b")
+
+
+def find_sentiment(article, company, found, status):
+    """Good or bad for this company, with a sentence copied from the body."""
+    sentences = safe_sentences(article["body"])
+    if len(found) > 1:
+        names = [company["name"]] + company["aliases"]
+        sentences = [s for s in sentences if any(has_word(n, s, True) for n in names)]
+    first = sentences[0] if sentences else ""
+    if status == "denied":  # a denial alone is neither good nor bad
+        return "neutral", first
+
+    good = [s for s in sentences if re.search(GOOD, s, re.IGNORECASE)]
+    bad = [s for s in sentences if re.search(BAD, s, re.IGNORECASE)]
+    if good and bad:
+        both = [s for s in good if s in bad]
+        return "mixed", (both or bad)[0]
+    if good:
+        return "positive", good[0]
+    if bad:
+        return "negative", bad[0]
+    return "neutral", first
+
+
 def analyse(article, companies):
     """One result for every company in the article."""
     found = find_companies(article, companies)
@@ -121,11 +149,15 @@ def analyse(article, companies):
             continue
         text = company_text(article, company, found)
         event_type = find_event_type(text)
+        status = find_status(text)
+        sentiment, quote = find_sentiment(article, company, found, status)
         results.append({
             "ticker": company["ticker"],
             "event_type": event_type,
-            "status": find_status(text),
+            "status": status,
             "value": find_value(text, event_type),
+            "sentiment": sentiment,
+            "quote": quote,
         })
     return results
 
@@ -134,4 +166,4 @@ if __name__ == "__main__":
     companies = get_companies()
     for article in get_published_articles():
         for r in analyse(article, companies):
-            print(article["id"], r["ticker"], r["event_type"], r["status"], r["value"])
+            print(article["id"], r["ticker"], r["sentiment"], "|", r["quote"])
