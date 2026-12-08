@@ -23,6 +23,7 @@ def create_tables():
         db.execute("""CREATE TABLE IF NOT EXISTS articles (
             id TEXT PRIMARY KEY, version INTEGER, status TEXT,
             headline TEXT, body TEXT, source TEXT, published_at TEXT)""")
+        db.execute("CREATE TABLE IF NOT EXISTS deleted (ticker TEXT PRIMARY KEY)")
 
 
 def save_companies(companies):
@@ -56,6 +57,7 @@ def count(table):
     with connect() as db:
         return db.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
 
+
 def get_companies():
     with connect() as db:
         rows = db.execute("SELECT ticker, name, aliases FROM companies").fetchall()
@@ -71,12 +73,25 @@ def get_published_articles():
     return [dict(row) for row in rows]
 
 
+def delete_company(ticker):
+    """Hide one company's news. Other companies keep their data."""
+    with connect() as db:
+        db.execute("INSERT OR IGNORE INTO deleted VALUES (?)", (ticker,))
+
+
+def is_deleted(ticker):
+    with connect() as db:
+        row = db.execute("SELECT 1 FROM deleted WHERE ticker = ?", (ticker,)).fetchone()
+    return row is not None
+
+
 def reset():
     """Forget everything."""
     create_tables()
     with connect() as db:
         db.execute("DELETE FROM companies")
         db.execute("DELETE FROM articles")
+        db.execute("DELETE FROM deleted")
 
 
 if __name__ == "__main__":

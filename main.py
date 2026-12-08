@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
+import chat
 import database
 from events import build_sentiment, build_timeline
 from fetch import clean_articles, fetch_all_articles, fetch_companies
@@ -13,9 +14,15 @@ class IngestRequest(BaseModel):
     feed_url: str
 
 
+class ChatRequest(BaseModel):
+    session_id: str
+    message: str
+
+
 @app.post("/reset")
 def reset():
     database.reset()
+    chat.sessions.clear()
     return {"status": "ok"}
 
 
@@ -41,3 +48,8 @@ def timeline(ticker: str):
 @app.get("/companies/{ticker}/sentiment")
 def sentiment(ticker: str):
     return build_sentiment(ticker.upper())
+
+
+@app.post("/chat")
+def chat_message(request: ChatRequest):
+    return chat.handle(request.session_id, request.message)

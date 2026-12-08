@@ -1,7 +1,7 @@
 import re
 from datetime import date
 
-from database import get_companies, get_published_articles
+from database import get_companies, get_published_articles, is_deleted
 from understand import analyse, clean_text
 
 SAME_STORY_DAYS = 7   # normal reports of one happening
@@ -11,6 +11,8 @@ CORRECTION = r"\b(correction|corrected|revised|clarification)\b"
 
 def mentions(ticker):
     """Everything the published articles say about one company, oldest first."""
+    if is_deleted(ticker):
+        return []
     companies = get_companies()
     found = []
     for article in get_published_articles():
