@@ -54,7 +54,7 @@ def find_companies(article, companies):
 EVENT_PATTERNS = [
     ("recall", r"\brecall(s|ed|ing)?\b"),
     ("fire", r"\bfire\b|\bblaze\b|\baag\b"),
-    ("layoffs", r"\blay(s|ing)? ?offs?\b|\blaid off\b|\bjob cuts?\b|\bchhatni\b"),
+        ("layoffs", r"\blay(s|ing)? ?offs?\b|\blaid off\b|\bjob cuts?\b|\bchhatni\b|\blet(s|ting)? go of\b|\bretrench\w*|\bnaukri se nikal\w*"),
     ("acquisition", r"\bacqui(re|res|red|ring|sition)\b|\btakeover\b|\bbuy(s|ing)? .*\b(firm|company|maker)\b"),
     ("regulatory", r"\bregulat(or|ory)\b|\bprobe\b|\bpenalty\b|\bapproval\b"),
     ("order_win", r"\b(won|wins|bags|bagged|secured|signed)\b.*\b(order|contract|deal)\b|\bsupply deal\b|\border worth\b"),
@@ -68,7 +68,7 @@ NUMBER = r"(\d[\d,]*(?:\.\d+)?)"
 CRORE = rf"{NUMBER}\s*crore"
 TABLE_CRORE = rf"\(crore\)(?:\s+(?:Q[1-4]|FY\d+))*\s+{NUMBER}"
 UNITS = rf"{NUMBER}\s+(?:units|scooters|cars|vehicles|bikes|packs|devices)"
-PEOPLE = rf"{NUMBER}\s+(?:employees|people|workers|staff|jobs)"
+PEOPLE = rf"{NUMBER}\s+(?:employees|people|workers|staff|jobs|karmachari\w*)"
 
 
 def company_text(article, company, found):
@@ -115,7 +115,7 @@ def find_value(text, event_type):
 GOOD = (r"\b(record|rose|rises|grew|growth|wins?|won|bags|bagged|boost|approval|approved|strong|healthy|profit up"
         r"|supply deal|badha|badhi|mazboot)\b")
 BAD = (r"\b(fell|falls?|lost|loss|recall(s|ed)?|probe|penalty|lawsuit|fire|lay(s|ing)? ?offs?|laid off|blow|setback"
-       r"|stopped|overheating|weak|gira|giri|gir (gaya|gayi)|kamzor|ghata)\b")
+              r"|stopped|overheating|blaze|let(s|ting)? go of|retrench\w*|naukri se nikal\w*|weak|gira|giri|gir (gaya|gayi)|kamzor|ghata)\b")
 
 
 def find_sentiment(article, company, found, status):

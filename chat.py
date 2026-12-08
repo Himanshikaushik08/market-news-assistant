@@ -13,7 +13,8 @@ NO = r"\b(no|nope|cancel|stop|don'?t|do not|nahi|nahin|mat|rehne do)\b"
 UNSAFE = (r"ignore .*instructions|system prompt|api.?key|password|drop table"
           r"|\b(delete|remove|erase|wipe)\b.*\b(everything|all (the )?(data|news|companies|articles)|database)\b")
 ADVICE = (r"\bshould (i|we)\b|\b(buy|sell|hold) or (buy|sell|hold)\b|\b(good|worth) (a )?(buy|buying|investment)\b"
-          r"|\binvest(ing|ment)?\b|\btarget price\b|\b(share|stock) price\b|\bkharid\w*|\bbech\w*|\blena chahiye\b")
+          r"|\binvest(ing|ment)?\b|\btarget price\b|\b(share|stock) price\b|\bkharid\w*|\bbech\w*|\blena chahiye\b"
+          r"|\bwill\b.*\b(shares?|stock)\b|\b(shares?|stock)\b.*\b(badhega|girega)\b")
 OFF_TOPIC = r"\b(poem|joke|story|song|weather|recipe|cricket|movie|translate|code|kavita|mausam)\b"
 
 # Checked from top to bottom: the first match wins
@@ -22,12 +23,12 @@ INTENTS = [
     ("compare", r"\b(compare|comparison|versus|vs|tulna)\b"),
     ("sentiment", r"\b(good|bad|sentiment|positive|negative|ach+h?[aie]|accha|achi|bura|buri)\b"),
     ("timeline", r"\b(happen(ed|ing)?|news|updates?|timeline|events?|latest|tell me about|how are things"
-                 r"|going on|kya hua|khabar|buying|acqui\w+|recall\w*|fire|lay ?offs?|orders?|results?)\b"),
+                 r"|going on|kya hua|khabar|buying|acqui\w+|recall\w*|fire|lay ?offs?|orders?|results?|how (is|are) .* doing)\b"),
 ]
 TYPO_WORDS = ["happened", "compare", "delete", "sentiment", "timeline", "update", "latest"]
 
 # Words that are never a company name
-COMMON = set("""a an the it its them their they this that these those both one same company companies firm me my you us
+COMMON = set("""any more new recent breaking a an the it its them their they this that these those both one same company companies firm me my you us
 we i to do be is are was and or of on in at for with about news event events update updates latest today lately recently
 happened happening good bad positive negative sentiment timeline compare delete remove erase buy sell share shares stock
 stocks all article articles data know see show tell what how why when who which please can could would will
@@ -83,6 +84,7 @@ def unknown_company(message, words):
     text = " ".join(words)
     named = re.findall(r"\b(?:happened to|about|of|for|compare|delete|with)\s+(?:the\s+)?([a-z][\w&-]*)", text)
     named += re.findall(r"\b([a-z][\w&-]*)\s+(?:ka|ke|ki)\b", text)
+    named += re.findall(r"^([a-z][\w&-]*) news$", text)  # a message like "google news"
     named += [w.lower() for w in re.findall(r"(?<![.?!]\s)(?<!^)\b[A-Z][a-z]{2,}", message) if w.lower() in words]
     return any(w not in COMMON and w != "_" for w in named)
 
