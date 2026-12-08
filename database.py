@@ -56,6 +56,20 @@ def count(table):
     with connect() as db:
         return db.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
 
+def get_companies():
+    with connect() as db:
+        rows = db.execute("SELECT ticker, name, aliases FROM companies").fetchall()
+    return [{"ticker": t, "name": n, "aliases": json.loads(a)} for t, n, a in rows]
+
+
+def get_published_articles():
+    """Withdrawn articles are left out."""
+    with connect() as db:
+        db.row_factory = sqlite3.Row
+        rows = db.execute(
+            "SELECT * FROM articles WHERE status = 'published' ORDER BY id").fetchall()
+    return [dict(row) for row in rows]
+
 
 def reset():
     """Forget everything."""
