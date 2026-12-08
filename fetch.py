@@ -39,6 +39,10 @@ def fetch_all_articles(feed_url):
             return articles
         url = f"{feed_url}/v1/news?cursor={cursor}"
 
+def fetch_companies(feed_url):
+    """Get the list of companies."""
+    return get_json(f"{feed_url}/v1/companies")["companies"]
+
 def is_valid(article):
     """Check one record against the rules in API_CONTRACT.md."""
     for field in ["id", "headline", "body"]:
