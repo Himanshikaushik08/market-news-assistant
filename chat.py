@@ -36,7 +36,7 @@ kya hua ka ke ki ko mein se hai hain aur ya uska uski iska iski unka batao karo 
 
 
 def reply(intent, tickers, text, article_ids=(), needs_confirmation=False):
-    """Every answer has exactly the shape in API_CONTRACT.md."""
+    """Every answer has the same fields"""
     return {"intent": intent, "tickers": list(tickers), "reply": text,
             "article_ids": sorted(set(article_ids)), "needs_confirmation": needs_confirmation}
 

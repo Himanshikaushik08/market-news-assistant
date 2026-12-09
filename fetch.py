@@ -44,7 +44,7 @@ def fetch_companies(feed_url):
     return get_json(f"{feed_url}/v1/companies")["companies"]
 
 def is_valid(article):
-    """Check one record against the rules in API_CONTRACT.md."""
+    """Check that a record has the required fields."""
     for field in ["id", "headline", "body"]:
         value = article.get(field)
         if not isinstance(value, str) or not value.strip():
