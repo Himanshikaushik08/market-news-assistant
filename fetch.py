@@ -61,6 +61,10 @@ def clean_articles(records):
     latest = {}
     rejected = []
     for article in records:
+        if not isinstance(article, dict):
+            continue  # not even a record
+        if not isinstance(article.get("version", 1), int):
+            article = {**article, "version": 1}  # unreadable version number
         if not is_valid(article):
             article_id = article.get("id")
             if article_id and article_id not in rejected:
